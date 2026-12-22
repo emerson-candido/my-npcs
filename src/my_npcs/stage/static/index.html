@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O Circo Digital • Gibi Ao Vivo</title>
+    <meta
+      name="description"
+      content="Assista à turma completa do Circo Digital (Pomni, Jax, Ragatha, Caine, Kinger, Gangle e Zooble) conversando ao vivo como um gibi interativo com voz, personalize vozes, explore os Diários de Memórias e entre na história como Estrela Convidada!"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body data-view-mode="gibi">
+    <a class="skip-link" href="#stage-main">Ir para o Palco Ao Vivo</a>
+
+    <div class="app-shell">
+      <!-- Top Marquee Header -->
+      <header class="top-header" role="banner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🎪</span>
+          <div class="brand-text">
+            <h1 class="brand-title">O Circo Digital • Gibi Ao Vivo</h1>
+            <p class="brand-subtitle">Gibi Interativo &amp; Teatro de IA</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="sidebar-toggle-btn"
+            class="btn btn-ghost sidebar-toggle-btn is-active"
+            aria-expanded="true"
+            aria-controls="director-sidebar"
+            title="Recolher painel de controles"
+          >
+            <span aria-hidden="true">🎭</span>
+            <span>Controles</span>
+          </button>
+
+          <!-- View Mode Toggle: Gibi (default) vs Chat -->
+          <div
+            class="view-toggle"
+            role="group"
+            aria-label="Modo de exibição do palco"
+          >
+            <button
+              type="button"
+              id="view-mode-gibi-btn"
+              class="view-toggle-btn is-active"
+              aria-pressed="true"
+              title="Modo revista em quadrinhos (Gibi)"
+            >
+              <span aria-hidden="true">📖</span>
+              <span>Gibi</span>
+            </button>
+            <button
+              type="button"
+              id="view-mode-chat-btn"
+              class="view-toggle-btn"
+              aria-pressed="false"
+              title="Modo conversa clássico no picadeiro"
+            >
+              <span aria-hidden="true">💬</span>
+              <span>Chat</span>
+            </button>
+          </div>
+
+          <!-- Voice Auto-Play Toggle -->
+          <button
+            type="button"
+            id="audio-toggle-btn"
+            class="btn btn-audio is-audio-on"
+            aria-pressed="true"
+            aria-label="Som Ligado — clique para silenciar"
+            title="Som automático ligado — clique para silenciar"
+          >
+            <span id="audio-toggle-icon" aria-hidden="true">🔊</span>
+            <span id="audio-toggle-label" class="audio-btn-label"
+              >Som Ligado</span
+            >
+          </button>
+
+          <button
+            type="button"
+            id="reflect-now-btn"
+            class="btn btn-reflect"
+            title="Pedir para a turma do Circo Digital refletir e anotar novas memórias nos diários"
+          >
+            <span aria-hidden="true">🧠</span>
+            <span class="btn-label">Lembrar Agora</span>
+          </button>
+
+          <button
+            type="button"
+            id="new-episode-btn"
+            class="btn btn-danger-outline"
+            title="Começar um novo episódio (mantém os Diários de Memórias por padrão)"
+          >
+            <span aria-hidden="true">🎬</span>
+            <span class="btn-label">Novo Episódio</span>
+          </button>
+
+          <div
+            id="connection-pill"
+            class="connection-pill status-connecting"
+            role="status"
+            aria-live="polite"
+            title="Status da conexão ao vivo com o palco"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="connection-label">Conectando…</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Grid -->
+      <div id="workspace" class="workspace">
+        <!-- Left Sidebar: Elenco, Conversa Espontânea & Diretor de Cena -->
+        <aside
+          id="director-sidebar"
+          class="sidebar"
+          aria-label="Elenco, Conversa Espontânea e Diretor de Cena"
+        >
+          <!-- Cast Section -->
+          <section class="panel cast-panel" aria-labelledby="cast-heading">
+            <div class="panel-header">
+              <h2 id="cast-heading" class="panel-title">
+                <span aria-hidden="true">✨</span> Elenco
+              </h2>
+              <button
+                type="button"
+                id="refresh-cast-btn"
+                class="btn-icon"
+                aria-label="Atualizar status do elenco"
+                title="Atualizar status do elenco"
+              >
+                ↻
+              </button>
+            </div>
+
+            <div id="cast-list" class="cast-list" aria-live="polite">
+              <div class="cast-skeleton" aria-hidden="true"></div>
+              <div class="cast-skeleton" aria-hidden="true"></div>
+              <div class="cast-skeleton" aria-hidden="true"></div>
+              <div class="cast-skeleton" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- Spontaneous Banter Control Card -->
+          <section
+            id="spontaneous-panel"
+            class="panel spontaneous-panel"
+            aria-labelledby="spontaneous-heading"
+          >
+            <div class="panel-header">
+              <h2 id="spontaneous-heading" class="panel-title">
+                <span aria-hidden="true">⚡</span> Conversa Espontânea
+              </h2>
+              <span
+                id="spontaneous-status-badge"
+                class="scene-badge is-idle"
+                aria-live="polite"
+              >
+                Desligado
+              </span>
+            </div>
+
+            <p class="spontaneous-copy">
+              Deixe a turma do Circo Digital surpreender você começando a
+              conversar sozinhos!
+            </p>
+
+            <!-- Animated Live Status Pill (shown when active) -->
+            <div
+              id="spontaneous-live-banner"
+              class="spontaneous-live-banner hidden"
+              role="status"
+              aria-live="polite"
+            >
+              <span class="live-spark" aria-hidden="true"></span>
+              <span id="spontaneous-live-text">
+                🎪 Circo vivo — eles podem começar a falar a qualquer momento!
+              </span>
+            </div>
+
+            <!-- Burst Budget Progress -->
+            <div class="budget-row">
+              <span class="budget-label">Conversas espontâneas</span>
+              <span id="spontaneous-budget-text" class="budget-value">
+                0 / 5 conversas
+              </span>
+            </div>
+            <div class="budget-track" aria-hidden="true">
+              <div
+                id="spontaneous-budget-bar"
+                class="budget-fill"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <!-- Compact Pace Selector -->
+            <fieldset class="form-field pace-fieldset">
+              <legend class="field-label">Ritmo</legend>
+              <div
+                id="spontaneous-pace"
+                class="segmented-control spontaneous-pace-grid"
+                role="radiogroup"
+              >
+                <label class="segment-option">
+                  <input
+                    type="radio"
+                    name="spontaneous_pace"
+                    value="lively"
+                    class="sr-only"
+                  />
+                  <span>
+                    <strong>Animado</strong>
+                    <small>10–20s</small>
+                  </span>
+                </label>
+                <label class="segment-option">
+                  <input
+                    type="radio"
+                    name="spontaneous_pace"
+                    value="natural"
+                    class="sr-only"
+                    checked
+                  />
+                  <span>
+                    <strong>Natural</strong>
+                    <small>15–35s</small>
+                  </span>
+                </label>
+                <label class="segment-option">
+                  <input
+                    type="radio"
+                    name="spontaneous_pace"
+                    value="chill"
+                    class="sr-only"
+                  />
+                  <span>
+                    <strong>Calmo</strong>
+                    <small>30–60s</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Safety Cap & Toggle Row -->
+            <div class="spontaneous-controls-row">
+              <div class="form-field cap-field">
+                <label for="spontaneous-cap" class="field-label">
+                  Limite
+                </label>
+                <select
+                  id="spontaneous-cap"
+                  class="select-input compact-select-input"
+                  title="Número máximo de conversas espontâneas para economizar créditos de IA"
+                >
+                  <option value="3">3 conversas</option>
+                  <option value="5" selected>5 conversas</option>
+                  <option value="10">10 conversas</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                id="spontaneous-toggle-btn"
+                class="btn btn-spontaneous"
+                aria-pressed="false"
+              >
+                <span id="spontaneous-toggle-icon" aria-hidden="true">⚡</span>
+                <span id="spontaneous-toggle-label">Deixar Conversarem!</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Scene Director Section -->
+          <section
+            class="panel director-panel"
+            aria-labelledby="director-heading"
+          >
+            <div class="panel-header">
+              <h2 id="director-heading" class="panel-title">
+                <span aria-hidden="true">🎬</span> Diretor de Cena
+              </h2>
+              <span
+                id="scene-status-badge"
+                class="scene-badge is-idle"
+                aria-live="polite"
+              >
+                Pronto
+              </span>
+            </div>
+
+            <form id="scene-form" class="director-form" novalidate>
+              <div class="form-field">
+                <label for="scene-topic" class="field-label">
+                  Tema da Cena
+                </label>
+                <textarea
+                  id="scene-topic"
+                  name="topic"
+                  class="text-input topic-input"
+                  rows="2"
+                  maxlength="240"
+                  placeholder="O que está acontecendo na tenda do circo hoje?"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="preset-group" aria-label="Ideias rápidas de cena">
+                <span class="preset-label">Ideias Rápidas</span>
+                <div class="preset-chips" id="preset-chips">
+                  <button
+                    type="button"
+                    class="chip"
+                    data-topic="O Caine apareceu girando a cartola e anunciou uma aventura super maluca e perigosa no circo — ninguém quer ir, mas ele insiste!"
+                  >
+                    🎩 Aventura maluca do Caine!
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-topic="O Kinger construiu um forte gigante de travesseiros para se esconder de insetos digitais imaginários e chamou a turma inteira pra dentro!"
+                  >
+                    🏰 Forte de travesseiros do Kinger!
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-topic="O Jax quebrou a máscara de comédia da Gangle de propósito, ela começou a chorar e a Zooble perdeu a paciência com o Jax!"
+                  >
+                    🎭 A máscara da Gangle quebrou!
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-topic="O Jax aprontou uma pegadinha pesada com a Pomni, a Ragatha saiu correndo pra defender ela e agora o circo inteiro entrou na discussão!"
+                  >
+                    🧵 Ragatha defendendo a Pomni!
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-topic="Uma porta misteriosa e brilhante escrita SAÍDA acabou de aparecer no meio da tenda do circo e todo mundo ficou em choque!"
+                  >
+                    🚪 Apareceu uma porta SAÍDA brilhante!
+                  </button>
+                </div>
+              </div>
+
+              <!-- Scene Cast Selector: Pick 2–7 Characters per Scene -->
+              <div class="form-field participants-field">
+                <div class="participants-header">
+                  <span id="participants-label" class="field-label">
+                    Quem participa
+                    <span
+                      id="participants-count"
+                      class="participants-count"
+                      aria-live="polite"
+                    ></span>
+                  </span>
+                  <div
+                    id="participants-shortcuts"
+                    class="participants-shortcuts"
+                    role="group"
+                    aria-label="Atalhos de seleção do elenco"
+                  >
+                    <button
+                      type="button"
+                      class="participant-shortcut"
+                      data-preset="all"
+                      title="Selecionar todos os personagens online"
+                    >
+                      Todos
+                    </button>
+                    <button
+                      type="button"
+                      class="participant-shortcut"
+                      data-preset="classic"
+                      title="Pomni, Jax e Ragatha"
+                    >
+                      Trio Clássico
+                    </button>
+                    <button
+                      type="button"
+                      class="participant-shortcut"
+                      data-preset="chaos"
+                      title="Pomni, Jax, Caine e Zooble"
+                    >
+                      Caos do Caine
+                    </button>
+                  </div>
+                </div>
+                <div
+                  id="scene-participants"
+                  class="participants-grid"
+                  role="group"
+                  aria-labelledby="participants-label"
+                ></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="starter-npc" class="field-label">
+                    Quem começa
+                  </label>
+                  <select
+                    id="starter-npc"
+                    name="starter_npc_id"
+                    class="select-input"
+                  >
+                    <option value="pomni">🤡 Pomni</option>
+                    <option value="jax">🐰 Jax</option>
+                    <option value="ragatha">🧵 Ragatha</option>
+                    <option value="caine">🎩 Caine</option>
+                    <option value="kinger">♟️ Kinger</option>
+                    <option value="gangle">🎭 Gangle</option>
+                    <option value="zooble">🧩 Zooble</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <div class="label-with-value">
+                    <label for="max-turns" class="field-label">Turnos</label>
+                    <output
+                      id="max-turns-value"
+                      for="max-turns"
+                      class="range-value"
+                    >
+                      6
+                    </output>
+                  </div>
+                  <input
+                    id="max-turns"
+                    name="max_turns"
+                    type="range"
+                    min="2"
+                    max="16"
+                    step="1"
+                    value="6"
+                    class="range-input"
+                  />
+                </div>
+              </div>
+
+              <fieldset class="form-field pace-fieldset">
+                <legend class="field-label">Ritmo</legend>
+                <div class="segmented-control" role="radiogroup">
+                  <label class="segment-option">
+                    <input
+                      type="radio"
+                      name="pace"
+                      value="0.4"
+                      class="sr-only"
+                    />
+                    <span>⚡ Rápido</span>
+                  </label>
+                  <label class="segment-option">
+                    <input
+                      type="radio"
+                      name="pace"
+                      value="1.2"
+                      class="sr-only"
+                      checked
+                    />
+                    <span>🎭 Normal</span>
+                  </label>
+                  <label class="segment-option">
+                    <input
+                      type="radio"
+                      name="pace"
+                      value="2.5"
+                      class="sr-only"
+                    />
+                    <span>📖 História</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="director-actions">
+                <button
+                  type="submit"
+                  id="start-scene-btn"
+                  class="btn btn-primary"
+                >
+                  <span aria-hidden="true">🎬</span>
+                  <span id="start-scene-label">Começar Cena</span>
+                </button>
+                <button
+                  type="button"
+                  id="stop-scene-btn"
+                  class="btn btn-secondary"
+                  disabled
+                >
+                  <span aria-hidden="true">⏹️</span>
+                  <span>Parar Cena</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </aside>
+
+        <!-- Main Stage: Gibi Comic Page / Live Chat Feed + Bottom Composer -->
+        <main id="stage-main" class="stage-main" tabindex="-1">
+          <div class="stage-curtain" aria-hidden="true"></div>
+
+          <!-- Stage Audio Bar: Autoplay Unlock Banner + Preparing Voices Pill + Now Speaking Pill -->
+          <div
+            id="stage-audio-bar"
+            class="stage-audio-bar hidden"
+            aria-live="polite"
+          >
+            <button
+              type="button"
+              id="audio-unlock-banner"
+              class="audio-unlock-banner hidden"
+            >
+              <span class="audio-unlock-pulse" aria-hidden="true">🔊</span>
+              <span>Clique aqui para ativar o áudio!</span>
+            </button>
+
+            <div
+              id="audio-preparing-bar"
+              class="audio-preparing-pill hidden"
+              role="status"
+            >
+              <div class="audio-preparing-info">
+                <span class="audio-preparing-dot" aria-hidden="true"></span>
+                <span id="audio-preparing-text" class="audio-preparing-text">
+                  🎙️ Preparando as vozes da história...
+                </span>
+              </div>
+              <div class="audio-preparing-track" aria-hidden="true">
+                <div
+                  id="audio-preparing-fill"
+                  class="audio-preparing-fill"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <div
+              id="now-speaking-bar"
+              class="now-speaking-pill hidden"
+              role="status"
+            >
+              <div class="now-speaking-info">
+                <span class="audio-eq" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+                <span id="now-speaking-text" class="now-speaking-text">
+                  🔊 Falando…
+                </span>
+                <span
+                  id="audio-queue-badge"
+                  class="audio-queue-badge hidden"
+                ></span>
+              </div>
+
+              <div class="now-speaking-actions">
+                <button
+                  type="button"
+                  id="audio-skip-btn"
+                  class="btn-audio-mini"
+                  title="Pular para a próxima fala na fila"
+                >
+                  <span aria-hidden="true">⏭️</span>
+                  <span>Pular</span>
+                </button>
+                <button
+                  type="button"
+                  id="audio-stop-btn"
+                  class="btn-audio-mini btn-audio-stop"
+                  title="Parar áudio e limpar a fila de falas"
+                >
+                  <span aria-hidden="true">⏹️</span>
+                  <span>Parar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-feed-wrapper">
+            <div
+              id="stage-feed"
+              class="stage-feed"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="Palco de conversa ao vivo"
+            >
+              <div class="gibi-sheet">
+                <!-- Comic Masthead Banner (shown in Gibi Mode) -->
+                <header id="gibi-masthead" class="gibi-masthead">
+                  <div class="masthead-ribbon" aria-hidden="true"></div>
+                  <div class="masthead-inner">
+                    <span class="masthead-stamp">★ EDIÇÃO ESPECIAL ★</span>
+                    <div class="masthead-title-block">
+                      <span class="masthead-kicker">
+                        O CIRCO DIGITAL GIBI • EDIÇÃO AO VIVO
+                      </span>
+                    </div>
+                    <span id="gibi-issue-badge" class="masthead-issue">
+                      EDIÇÃO #01 • AO VIVO
+                    </span>
+                  </div>
+                </header>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state">
+                  <div
+                    class="empty-cast-strip empty-comic-cover"
+                    aria-hidden="true"
+                  >
+                    <figure class="empty-portrait-frame frame-pomni">
+                      <img
+                        src="/static/assets/pomni.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>POMNI</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-jax">
+                      <img
+                        src="/static/assets/jax.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>JAX</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-ragatha">
+                      <img
+                        src="/static/assets/ragatha.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>RAGATHA</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-caine">
+                      <img
+                        src="/static/assets/caine.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>CAINE</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-kinger">
+                      <img
+                        src="/static/assets/kinger.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>KINGER</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-gangle">
+                      <img
+                        src="/static/assets/gangle.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>GANGLE</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-zooble">
+                      <img
+                        src="/static/assets/zooble.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>ZOOBLE</figcaption>
+                    </figure>
+                    <figure class="empty-portrait-frame frame-guest">
+                      <img
+                        src="/static/assets/guest.jpg"
+                        alt=""
+                        class="portrait-img"
+                        decoding="async"
+                      />
+                      <figcaption>★ ESTRELA!</figcaption>
+                    </figure>
+                  </div>
+
+                  <h2 class="empty-title">O Palco do Gibi Está Pronto!</h2>
+                  <p class="empty-copy">
+                    Monte o elenco da sua cena, ligue a
+                    <strong>Conversa Espontânea</strong> para a turma completa
+                    do Circo Digital falar sozinha com voz, ou escreva abaixo
+                    para entrar no gibi como
+                    <strong>Estrela Convidada</strong>!
+                  </p>
+                  <div class="empty-actions">
+                    <button
+                      type="button"
+                      id="quick-start-btn"
+                      class="btn btn-primary"
+                    >
+                      <span aria-hidden="true">🚪</span>
+                      <span>Testar: Porta SAÍDA Brilhante!</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="quick-spontaneous-btn"
+                      class="btn btn-spontaneous-cta"
+                    >
+                      <span aria-hidden="true">⚡</span>
+                      <span>Deixar Conversarem!</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="focus-chat-btn"
+                      class="btn btn-ghost-stage"
+                    >
+                      <span aria-hidden="true">🌟</span>
+                      <span>Entrar como Estrela</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Messages / Comic Panels Container -->
+                <div id="messages-list" class="messages-list"></div>
+
+                <!-- Live Typing Indicators / Dashed Comic Panels -->
+                <div
+                  id="typing-container"
+                  class="typing-container"
+                  aria-live="polite"
+                ></div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="jump-latest-btn"
+              class="jump-latest-btn hidden"
+              aria-label="Rolar para os últimos quadros"
+            >
+              ↓ Último quadro
+            </button>
+          </div>
+
+          <!-- Bottom Composer: Entrar como Estrela Convidada -->
+          <section class="composer-bar" aria-label="Entrar na conversa">
+            <form id="chat-form" class="composer-form" novalidate>
+              <div class="composer-meta">
+                <div class="composer-field composer-name-field">
+                  <label for="user-name" class="sr-only">
+                    Seu nome de Estrela Convidada
+                  </label>
+                  <span class="composer-guest-thumb" aria-hidden="true">
+                    <img
+                      src="/static/assets/guest.jpg"
+                      alt=""
+                      class="portrait-img"
+                    />
+                  </span>
+                  <input
+                    id="user-name"
+                    name="sender"
+                    type="text"
+                    class="compact-input"
+                    value="Você"
+                    maxlength="32"
+                    placeholder="Seu nome..."
+                    autocomplete="nickname"
+                    title="Seu nome de Estrela Convidada no gibi!"
+                  />
+                </div>
+
+                <div class="composer-field composer-target-field">
+                  <label for="target-npc" class="sr-only">
+                    Enviar mensagem para
+                  </label>
+                  <span class="input-prefix" aria-hidden="true">🎯</span>
+                  <select
+                    id="target-npc"
+                    name="target_npc_id"
+                    class="compact-select"
+                    title="Escolha quem vai ouvir sua mensagem"
+                  >
+                    <option value="all">Todos</option>
+                    <option value="pomni">🤡 Pomni</option>
+                    <option value="jax">🐰 Jax</option>
+                    <option value="ragatha">🧵 Ragatha</option>
+                    <option value="caine">🎩 Caine</option>
+                    <option value="kinger">♟️ Kinger</option>
+                    <option value="gangle">🎭 Gangle</option>
+                    <option value="zooble">🧩 Zooble</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="composer-input-row">
+                <label for="chat-input" class="sr-only">Sua mensagem</label>
+                <input
+                  id="chat-input"
+                  name="message"
+                  type="text"
+                  class="chat-input"
+                  maxlength="500"
+                  placeholder="Fale com a turma do Circo Digital..."
+                  autocomplete="off"
+                />
+                <button
+                  type="submit"
+                  id="send-btn"
+                  class="btn btn-accent send-btn"
+                >
+                  <span>Enviar</span>
+                  <span aria-hidden="true">🚀</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+
+      <!-- Mobile Slide-Over Sidebar Backdrop -->
+      <div
+        id="sidebar-backdrop"
+        class="sidebar-backdrop"
+        aria-hidden="true"
+      ></div>
+    </div>
+
+    <!-- Memory Diary Modal (<dialog> with native Escape & top-layer focus) -->
+    <dialog
+      id="diary-dialog"
+      class="stage-dialog diary-dialog"
+      aria-labelledby="diary-title"
+    >
+      <div class="dialog-card">
+        <div class="dialog-header">
+          <div class="diary-header-ident">
+            <div id="diary-avatar-slot" class="diary-avatar-slot"></div>
+            <div class="diary-title-group">
+              <h2 id="diary-title" class="dialog-title">Diário de Memórias</h2>
+              <p id="diary-subtitle" class="dialog-subtitle"></p>
+              <code
+                id="diary-storage-path"
+                class="diary-path-pill hidden"
+              ></code>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="diary-close-x"
+            class="btn-icon dialog-close-btn"
+            aria-label="Fechar Diário de Memórias"
+          >
+            ×
+          </button>
+        </div>
+
+        <div id="diary-body" class="dialog-body diary-body">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="dialog-footer">
+          <button
+            type="button"
+            id="diary-reflect-btn"
+            class="btn btn-primary"
+          >
+            <span aria-hidden="true">🧠</span>
+            <span id="diary-reflect-label">Lembrar Agora</span>
+          </button>
+          <button
+            type="button"
+            id="diary-clear-btn"
+            class="btn btn-danger-outline"
+            title="Começar um novo episódio e apagar todos os diários aprendidos"
+          >
+            <span aria-hidden="true">🗑️</span>
+            <span>Apagar o Diário também</span>
+          </button>
+          <button
+            type="button"
+            id="diary-close-btn"
+            class="btn btn-ghost"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Live Voice Picker & Audition Modal (<dialog>) -->
+    <dialog
+      id="voice-dialog"
+      class="stage-dialog voice-dialog"
+      aria-labelledby="voice-dialog-title"
+    >
+      <div class="dialog-card">
+        <div class="dialog-header">
+          <div class="diary-header-ident">
+            <div id="voice-avatar-slot" class="diary-avatar-slot"></div>
+            <div class="diary-title-group">
+              <h2 id="voice-dialog-title" class="dialog-title">
+                Estúdio de Voz
+              </h2>
+              <p id="voice-dialog-subtitle" class="dialog-subtitle"></p>
+              <div
+                id="voice-active-badge"
+                class="voice-active-badge"
+                aria-live="polite"
+              ></div>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="voice-close-x"
+            class="btn-icon dialog-close-btn"
+            aria-label="Fechar Estúdio de Voz"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="dialog-body voice-body">
+          <div id="voice-provider-bar" class="voice-provider-bar">
+            <span id="voice-provider-label" class="voice-provider-label">
+              🎙️ Carregando estúdio de voz…
+            </span>
+            <button
+              type="button"
+              id="voice-reload-btn"
+              class="voice-mini-link hidden"
+            >
+              ↻ Recarregar vozes
+            </button>
+          </div>
+
+          <div
+            id="voice-catalog-error"
+            class="voice-alert hidden"
+            role="alert"
+          ></div>
+
+          <!-- Primary Selector: Gemini TTS Voice -->
+          <div class="form-field voice-field">
+            <div class="voice-label-row">
+              <label for="voice-gemini-select" class="voice-field-label">
+                ✨ Voz Gemini TTS
+              </label>
+              <span
+                id="voice-gemini-active-tag"
+                class="voice-engine-tag hidden"
+              >
+                Ativo agora
+              </span>
+            </div>
+            <select
+              id="voice-gemini-select"
+              class="select-input voice-select"
+            ></select>
+            <p id="voice-gemini-vibe" class="voice-vibe-note"></p>
+          </div>
+
+          <!-- Character Voice Direction / Style Hint -->
+          <p id="voice-style-hint" class="voice-style-hint hidden"></p>
+
+          <!-- Secondary Collapsible Selector: macOS Local Voice -->
+          <details id="voice-macos-details" class="voice-secondary-details">
+            <summary class="voice-secondary-summary">
+              <span id="voice-macos-summary-label">
+                🍎 Voz Local (macOS)
+              </span>
+              <span
+                id="voice-macos-active-tag"
+                class="voice-engine-tag hidden"
+              >
+                Ativo agora
+              </span>
+            </summary>
+            <div class="voice-secondary-content">
+              <label for="voice-macos-select" class="sr-only">
+                Escolher voz local do macOS
+              </label>
+              <select
+                id="voice-macos-select"
+                class="select-input voice-select"
+              ></select>
+              <p id="voice-macos-vibe" class="voice-vibe-note"></p>
+            </div>
+          </details>
+
+          <!-- Editable Sample Phrase for Auditioning -->
+          <div class="form-field voice-field">
+            <div class="voice-label-row">
+              <label for="voice-sample-input" class="voice-field-label">
+                💬 Frase para Testar
+              </label>
+              <button
+                type="button"
+                id="voice-reset-sample-btn"
+                class="voice-mini-link"
+                title="Restaurar frase padrão do personagem"
+              >
+                ↺ Frase padrão
+              </button>
+            </div>
+            <textarea
+              id="voice-sample-input"
+              class="text-input voice-sample-input"
+              rows="2"
+              maxlength="240"
+              placeholder="Digite uma frase divertida para testar a voz..."
+            ></textarea>
+          </div>
+
+          <!-- Live Preview Playback Status -->
+          <div
+            id="voice-preview-status"
+            class="voice-preview-status hidden"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="audio-eq" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span id="voice-preview-status-text" class="voice-preview-status-text">
+              Reproduzindo prévia…
+            </span>
+            <button
+              type="button"
+              id="voice-preview-stop-btn"
+              class="btn-audio-mini btn-audio-stop"
+              title="Parar prévia"
+            >
+              <span aria-hidden="true">⏹️</span>
+              <span>Parar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dialog-footer voice-dialog-footer">
+          <button
+            type="button"
+            id="voice-preview-btn"
+            class="btn btn-accent"
+          >
+            <span id="voice-preview-label">🔊 Testar Voz</span>
+          </button>
+          <button
+            type="button"
+            id="voice-save-btn"
+            class="btn btn-primary"
+          >
+            <span id="voice-save-label">💾 Salvar Voz</span>
+          </button>
+          <button
+            type="button"
+            id="voice-close-btn"
+            class="btn btn-ghost"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- New Episode / Reset Confirmation Modal -->
+    <dialog
+      id="reset-dialog"
+      class="stage-dialog reset-dialog"
+      aria-labelledby="reset-dialog-title"
+    >
+      <div class="dialog-card">
+        <div class="dialog-header">
+          <div class="diary-title-group">
+            <h2 id="reset-dialog-title" class="dialog-title">
+              🎬 Começar um Novo Episódio?
+            </h2>
+            <p class="dialog-subtitle">
+              Limpa os quadrinhos atuais da tela e o histórico curto da
+              conversa.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="reset-close-x"
+            class="btn-icon dialog-close-btn"
+            aria-label="Cancelar novo episódio"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="dialog-body reset-body">
+          <p class="reset-reassurance">
+            📓 Por padrão, a turma do Circo Digital
+            <strong>guarda tudo</strong> o que anotou nos Diários de Memórias
+            para continuar lembrando de você no próximo episódio!
+          </p>
+
+          <label class="reset-checkbox-row">
+            <input
+              type="checkbox"
+              id="reset-forget-learned"
+              class="reset-checkbox"
+            />
+            <span>
+              <strong>Apagar o Diário também</strong> — apagar também todas as
+              memórias aprendidas
+            </span>
+          </label>
+
+          <p id="reset-diary-warning" class="reset-warning hidden" role="alert">
+            ⚠️ Isso também vai apagar os Diários de Memórias salvos da turma do
+            Circo Digital.
+          </p>
+        </div>
+
+        <div class="dialog-footer">
+          <button
+            type="button"
+            id="reset-cancel-btn"
+            class="btn btn-ghost"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            id="reset-confirm-btn"
+            class="btn btn-primary"
+          >
+            <span aria-hidden="true">✨</span>
+            <span id="reset-confirm-label">Começar Novo Episódio</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Toast Notifications -->
+    <div
+      id="toast-region"
+      class="toast-region"
+      role="region"
+      aria-label="Notificações"
+      aria-live="assertive"
+    ></div>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "updated_at": "2026-12-22T20:11:42.911160+00:00",
+  "messages": [
+    {
+      "role": "user",
+      "content": "[Diretor]: Tema da cena: O Caine deixou uma caixa gigante de bolinhas coloridas escrito 'NÃO SACUDA' bem no meio do picadeiro — brinquem tentando adivinhar o que tem dentro e puxem alguma memória antiga!. Comece uma conversa bem divertida em português do Brasil com Kinger, Gangle, Caine!"
+    },
+    {
+      "role": "assistant",
+      "content": "Quer saber? Eu prefiro desmontar cada pedaço do meu corpo e jogar num triturador antes de perder meu tempo adivinhando que porra o Caine inventou dessa vez. Se o aviso diz para não sacudir, é óbvio que a única coisa que eu vou fazer é chutar essa caixa para longe, porque eu já tô de saco cheio desse circo do caralho."
+    },
+    {
+      "role": "user",
+      "content": "[Você]: Voce nao está curioso para entrar nessa porta?"
+    },
+    {
+      "role": "assistant",
+      "content": "Ah, claro, um portal mágico num circo digital comandado por uma dentadura falante, que surpresa fascinante. Prefiro arrancar meus próprios membros geométricos um por um do que cruzar essa porta para mais uma gincana imbecil."
+    }
+  ]
+}
